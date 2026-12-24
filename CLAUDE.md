@@ -1,73 +1,37 @@
-@AGENTS.md
+# moot
 
-# moot — Project Guide
+moot.pub is a Nostr-native two-pane discussion app (Squabbles format), live at https://moot.pub.
+Pure client-side SPA on Nostr, no backend. Hosted on GitHub Pages, DNS in Azure.
 
-moot.pub is a Nostr-native two-pane discussion app (Squabbles format). Live at
-**https://moot.pub**. Pure client-side SPA on Nostr — no backend.
+## Next.js version
 
-## Read these first
+This Next.js version has breaking changes; APIs, conventions and file structure may differ from your
+training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing code, and
+heed deprecation notices.
 
-- **[docs/design.md](docs/design.md)** — architecture, the interop invariant,
-  anti-spam strategy, ranking, hosting evolution. Read before changing anything
-  that touches Nostr event handling.
-- **[docs/operations.md](docs/operations.md)** — hosting (GitHub Pages), DNS
-  (Azure `moot.pub`), the deploy pipeline, Node-LTS cadence, and the rd board.
-- **[README.md](README.md)** — narrative roadmap (Phases 0–4).
+## Interop invariant
 
-## The one rule that matters most
+moot is a superset reader and conservative writer: read every threading convention (NIP-10 and
+NIP-22), write the conservative one (NIP-22 replies, `kind:1` top-level). When in doubt, add reader
+support before writing a new convention. Breaking this silently fragments moot from the rest of
+Nostr. Read `docs/design.md` before changing anything that touches Nostr event handling.
 
-moot is a **superset reader, conservative writer**: READ every threading
-convention (NIP-10 *and* NIP-22), WRITE the conservative one (NIP-22 replies,
-`kind:1` top-level). When in doubt, add *reader* support before *writing* a new
-convention. Full invariant in [docs/design.md](docs/design.md#interop-invariant-do-not-break).
-Breaking it silently fragments moot from the rest of the Nostr network.
-
-## Work tracking — local-only rd board
-
-Work lives in a **local-only** `rd` board (rd ≥ v0.12), not GitHub Issues. The
-board is git-ignored and does not sync off-machine (see
-[docs/operations.md](docs/operations.md#work-tracking-rd-local-only-board)).
+## Commands
 
 ```bash
-rd ready              # what's actionable now — start here
-rd dep tree <epic>    # an epic and its children
-rd show <id>          # full self-contained spec
-rd claim <id>         # start work
-rd close <id> --reason "..."
+npm run dev           # http://localhost:3000
+npm run build         # static export to out/, type-checked
+node --test *.test.ts # built-in Node test runner
 ```
 
-Six epics mirror the roadmap: Phase 2 — Daily driver, Anti-spam hardening,
-Phase 3 — Community moderation, Phase 4 — Reach, Deferred Phase 1 polish, CI/CD &
-hosting follow-ups. New work → new rd item; don't let the board drift from
-reality.
+Every push to `main` deploys to production. The deploy workflow runs the tests and a failure skips
+the deploy; have them green before pushing.
 
-## Testing
+## Where things live
 
-Tests run with the built-in Node runner: `node --test *.test.ts` (community,
-dvm, mentions, scores, thread). **All green before you push** — every push to
-`main` deploys to production. The deploy workflow does not yet gate on tests
-(tracked in the CI/CD epic), so the green bar is on you until it does.
+- `docs/design.md`: architecture, interop invariant, anti-spam, ranking, hosting evolution.
+- `docs/operations.md`: hosting, DNS, deploy pipeline, Node LTS cadence.
+- `README.md`: roadmap (Phases 0-4).
 
-## Building & running
-
-```bash
-npm run dev     # http://localhost:3000
-npm run build   # static export → out/ (type-checked)
-node --test *.test.ts
-```
-
-Next.js here has breaking changes vs. training data — consult
-`node_modules/next/dist/docs/` before using an unfamiliar API (see the top of
-this file).
-
-## Source of truth
-
-When artifacts disagree, resolve in this order:
-
-1. **The live Nostr network / NIP specs** — interop behavior is defined by what
-   other clients actually read/write, not by our assumptions.
-2. **docs/design.md** — architecture and invariants.
-3. **The rd board** — what to do next.
-4. **README.md** — narrative roadmap (may lag the board).
-
-Flag conflicts explicitly; never silently adopt a diverging behavior.
+When sources disagree: the live Nostr network and NIP specs, then `docs/design.md`, then `README.md`.
+Flag the conflict; don't silently adopt the diverging behavior.
